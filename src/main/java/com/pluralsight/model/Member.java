@@ -24,8 +24,13 @@ public class Member {
 
     // Book management
     public boolean borrowBook(String isbn) {
-        borrowedBooks.add(isbn);
-        return true;
+       if (hasBorrowedBook(isbn)){
+           return false;
+       }else {
+           borrowedBooks.add(isbn);
+           return true;
+       }
+
     }
 
     public boolean returnBook(String isbn) {

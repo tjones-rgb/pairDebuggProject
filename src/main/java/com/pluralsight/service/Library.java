@@ -23,6 +23,7 @@ public class Library {
     // Item management
     public boolean addItem(Item item) {
         if (!items.containsKey(item.getId())) {
+            System.out.println(item.getId());
             items.put(item.getId(), item);
             logger.info("Item added: " + item.getTitle() + " (ID: " + item.getId() + ")");
             return true;
@@ -111,7 +112,7 @@ public class Library {
     // Search functionality
     public List<Item> searchItems(String query) {
         List<Item> results = new ArrayList<>();
-        query = query.toLowerCase();
+        query = query;
 
         for (Item item : items.values()) {
             if (item.getTitle().contains(query) ||
@@ -119,6 +120,7 @@ public class Library {
                     item.getGenre().contains(query) ||
                     item.getId().contains(query)) {
                 results.add(item);
+
             }
         }
         logger.info("Search performed for: '" + query + "', results: " + results.size());
@@ -185,7 +187,6 @@ public class Library {
             return false;
         }
 
-        item.setAvailable(false);
 
         if (!item.isAvailable()) {
             logger.warn("Borrow attempt failed - Item not available: " + item.getTitle() + " (ID: " + itemId + ")");
@@ -194,12 +195,14 @@ public class Library {
 
         if (member.hasBorrowedBook(itemId)) {
             logger.warn("Borrow attempt failed - Member already has item: " + memberId + ", ID: " + itemId);
-            return false; // Member already has this item
+            return true; // Member already has this item
         }
 
         member.borrowBook(itemId);
-        logger.info("Item borrowed successfully - Member: " + member.getName() + " (" + memberId + "), Item: " + item.getTitle() + " (" + itemId + ")");
-        return true;
+            logger.info("Item borrowed successfully - Member: " + member.getName() + " (" + memberId + "), Item: " + item.getTitle() + " (" + itemId + ")");
+            item.setAvailable(false);
+            return true;
+
     }
 
     public boolean returnItem(String memberId, String itemId) {
@@ -340,7 +343,7 @@ public class Library {
                             } else if ("Magazine".equals(type) && parts.length >= 8) {
                                 String issueNumber = parts[6];
                                 String pubDate = parts.length > 7 ? parts[7] : "";
-                                item = new Magazine(0, title, creator, genre, issueNumber, pubDate, available);
+                                item = new Magazine(id, title, creator, genre, issueNumber, pubDate, available);
                             }
 
                             if (item != null) {
